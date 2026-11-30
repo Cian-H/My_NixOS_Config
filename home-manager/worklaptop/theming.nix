@@ -24,9 +24,9 @@
       inherit (theme.cursorTheme) package;
     };
     gtk2.extraConfig = ''
-      gtk-theme-name="Tokyonight-Dark"
-      gtk-icon-theme-name="Tokyonight-Light"
-      gtk-cursor-theme-name="phinger-cursors-dark"
+      gtk-theme-name="${theme.gtkTheme.name}"
+      gtk-icon-theme-name="${theme.iconTheme.name}"
+      gtk-cursor-theme-name="${theme.cursorTheme.name}"
     '';
     gtk3.extraConfig = {
       Settings = ''

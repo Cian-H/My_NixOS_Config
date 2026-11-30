@@ -96,33 +96,28 @@
       after = ["home.mount"];
       serviceConfig = {
         Type = "oneshot";
-        ExecStart = ''
-          ${pkgs.bash}/bin/bash -c " \
-            mkdir -p /var/lib/AccountsService/{icons,users,wallpaper} && \
-            cp ${theme.avatarSource} ${theme.avatar} && \
-            echo '[User]\nSession=\nIcon=${theme.avatar}\nSystemAccount=false' > /var/lib/AccountsService/users/cianh && \
-            chown root:root /var/lib/AccountsService/users/cianh && \
-            chmod 0600 /var/lib/AccountsService/users/cianh && \
-            chown root:root ${theme.avatar} && \
-            chmod 0444 ${theme.avatar} && \
-            cp ${theme.wallpaperSource} ${theme.wallpaper} && \
-            chown root:root ${theme.wallpaper} && \
-            chmod 0444 ${theme.wallpaper} \
-          "
+        ExecStart = pkgs.writeShellScript "setup-user-vars" ''
+          set -euo pipefail
+          mkdir -p /var/lib/AccountsService/{icons,users,wallpaper}
+
+          if [ -f "${theme.avatarSource}" ]; then
+            cp "${theme.avatarSource}" "${theme.avatar}"
+            printf '[User]\nSession=\nIcon=${theme.avatar}\nSystemAccount=false\n' > /var/lib/AccountsService/users/cianh
+            chown root:root /var/lib/AccountsService/users/cianh "${theme.avatar}"
+            chmod 0600 /var/lib/AccountsService/users/cianh
+            chmod 0444 "${theme.avatar}"
+          fi
+
+          if [ -f "${theme.wallpaperSource}" ]; then
+            cp "${theme.wallpaperSource}" "${theme.wallpaper}"
+            chown root:root "${theme.wallpaper}"
+            chmod 0444 "${theme.wallpaper}"
+          fi
         '';
-      };
-    };
-    pueued = {
-      enable = true;
-      description = "Pueue Daemon - CLI process scheduler and manager";
-      wantedBy = ["default.target"];
-      serviceConfig = {
-        Restart = "no";
-        ExecStart = "${pkgs.pueue.outPath}/bin/pueued -vv";
       };
     };
   };
 
   # Enable GPG signing
-  security.pam.services.gdm.enableGnomeKeyring = true; # load gnome-keyring at startup
+  security.pam.services.greetd.enableGnomeKeyring = true; # load gnome-keyring at startup
 }
