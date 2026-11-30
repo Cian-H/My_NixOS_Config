@@ -76,6 +76,49 @@
       avatarSource = "/home/cianh/Pictures/face.png";
       avatar = "/var/lib/AccountsService/icons/cianh";
     };
+
+    mkPackageSets = {
+      system ? "x86_64-linux",
+      cudaSupport ? false,
+    }: let
+      config = {
+        allowUnfree = true;
+        # Workaround for https://github.com/nix-community/home-manager/issues/2942
+        allowUnfreePredicate = _: true;
+        inherit cudaSupport;
+      };
+    in {
+      pkgs = import nixpkgs {
+        inherit system config;
+      };
+      unstablePkgs = import nixpkgs-unstable {
+        inherit system config;
+      };
+      nixers = nixers-repo.packages.${system};
+      antigravityPkgs = antigravity-nix.packages.${system};
+    };
+
+    mkHome = {
+      module,
+      cudaSupport ? false,
+      withTheme ? false,
+    }: let
+      pkgSets = mkPackageSets {inherit cudaSupport;};
+    in
+      home-manager.lib.homeManagerConfiguration {
+        inherit (pkgSets) pkgs;
+        extraSpecialArgs =
+          {
+            inherit inputs outputs;
+            inherit (pkgSets) unstablePkgs nixers antigravityPkgs;
+          }
+          // nixpkgs.lib.optionalAttrs withTheme {
+            theme = worklaptopTheme {
+              inherit (pkgSets) pkgs unstablePkgs nixers;
+            };
+          };
+        modules = [module];
+      };
   in {
     # A temporary devshell for running system management functions
     devShells."x86_64-linux".default = let
@@ -93,133 +136,48 @@
     # Available through 'nixos-rebuild --flake .#your-hostname'
     nixosConfigurations = {
       worklaptop = let
-        pkgs = import nixpkgs {
-          system = "x86_64-linux";
-          config = {
-            allowUnfree = true;
-            cudaSupport = true;
-            allowUnfreePredicate = _: true;
-          };
-        };
+        pkgSets = mkPackageSets {cudaSupport = true;};
       in
         nixpkgs.lib.nixosSystem {
-          specialArgs = let
-            unstablePkgs = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux;
-            nixers = inputs.nixers-repo.packages.x86_64-linux;
-          in {
-            inherit inputs outputs unstablePkgs nixers;
-            theme = worklaptopTheme {inherit pkgs unstablePkgs nixers;};
+          specialArgs = {
+            inherit inputs outputs;
+            inherit (pkgSets) unstablePkgs nixers;
+            theme = worklaptopTheme {
+              inherit (pkgSets) pkgs unstablePkgs nixers;
+            };
           };
           modules = [
             ./nixos/worklaptop.nix
           ];
         };
-      homeserver = nixpkgs.lib.nixosSystem {
-        specialArgs = {
-          inherit inputs outputs;
-          unstablePkgs = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux;
-          nixers = inputs.nixers-repo.packages.x86_64-linux;
+      homeserver = let
+        pkgSets = mkPackageSets {};
+      in
+        nixpkgs.lib.nixosSystem {
+          specialArgs = {
+            inherit inputs outputs;
+            inherit (pkgSets) unstablePkgs nixers;
+          };
+          modules = [
+            ./nixos/homeserver.nix
+          ];
         };
-        modules = [
-          ./nixos/homeserver.nix
-        ];
-      };
     };
 
     # Standalone home-manager configuration entrypoint
     # Available through 'home-manager --flake .#your-username@your-hostname'
     homeConfigurations = {
-      "cianh@core" = let
-        pkgs = import nixpkgs {
-          # Home-manager requires 'pkgs' instance
-          system = "x86_64-linux";
-          config = {
-            allowUnfree = true;
-            # Workaround for https://github.com/nix-community/home-manager/issues/2942
-            allowUnfreePredicate = _: true;
-          };
-        };
-      in
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          extraSpecialArgs = {
-            inherit inputs outputs;
-            unstablePkgs = import nixpkgs-unstable {
-              # We also need to do the same for unstable
-              inherit (pkgs.stdenv.hostPlatform) system;
-              config = {
-                allowUnfree = true;
-                allowUnfreePredicate = _: true;
-              };
-            };
-            nixers = inputs.nixers-repo.packages.${pkgs.stdenv.hostPlatform.system};
-          };
-          modules = [
-            ./home-manager/core.nix
-          ];
-        };
-      "cianh@worklaptop" = let
-        pkgs = import nixpkgs {
-          system = "x86_64-linux";
-          config = {
-            allowUnfree = true;
-            cudaSupport = true;
-            allowUnfreePredicate = _: true;
-          };
-        };
-      in
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-
-          extraSpecialArgs = let
-            unstablePkgs = import nixpkgs-unstable {
-              system = "x86_64-linux";
-              cudaSupport = true;
-              config = {
-                allowUnfree = true;
-                allowUnfreePredicate = _: true;
-              };
-            };
-            nixers = inputs.nixers-repo.packages.${pkgs.stdenv.hostPlatform.system};
-            antigravityPkgs = antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system};
-          in {
-            inherit inputs outputs unstablePkgs nixers antigravityPkgs;
-            theme = worklaptopTheme {inherit pkgs unstablePkgs nixers;};
-          };
-
-          modules = [
-            ./home-manager/worklaptop.nix
-          ];
-        };
-      "cianh@homeserver" = let
-        pkgs = import nixpkgs {
-          # Home-manager requires 'pkgs' instance
-          system = "x86_64-linux";
-          config = {
-            allowUnfree = true;
-            # Workaround for https://github.com/nix-community/home-manager/issues/2942
-            allowUnfreePredicate = _: true;
-          };
-        };
-      in
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          extraSpecialArgs = {
-            inherit inputs outputs;
-            unstablePkgs = import nixpkgs-unstable {
-              # We also need to do the same for unstable
-              system = "x86_64-linux";
-              config = {
-                allowUnfree = true;
-                allowUnfreePredicate = _: true;
-              };
-            };
-            nixers = inputs.nixers-repo.packages.${pkgs.stdenv.hostPlatform.system};
-          };
-          modules = [
-            ./home-manager/homeserver.nix
-          ];
-        };
+      "cianh@core" = mkHome {
+        module = ./home-manager/core.nix;
+      };
+      "cianh@worklaptop" = mkHome {
+        module = ./home-manager/worklaptop.nix;
+        cudaSupport = true;
+        withTheme = true;
+      };
+      "cianh@homeserver" = mkHome {
+        module = ./home-manager/homeserver.nix;
+      };
     };
   };
 }
