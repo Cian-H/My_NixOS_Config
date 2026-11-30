@@ -1,2 +1,15 @@
 nix.conf
 .direnv
+
+# Harness specific configs
+.gemini/
+.opencode/
+opencode.json
+.pi/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
