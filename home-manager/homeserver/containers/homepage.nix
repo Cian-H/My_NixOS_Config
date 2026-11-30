@@ -49,7 +49,7 @@
         "${./homepage/docker.yaml}:/app/config/docker.yaml:ro"
         "${./homepage/custom.css}:/app/config/custom.css:ro"
         # Podman socket for container status integration
-        "/run/user/1000/podman/podman.sock:/var/run/docker.sock:z"
+        "%t/podman/podman.sock:/var/run/docker.sock:z"
       ];
       extraConfig = {
         Container = {

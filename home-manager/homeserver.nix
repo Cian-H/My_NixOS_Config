@@ -10,6 +10,7 @@
   imports = [
     ./core.nix
     ./homeserver/packages.nix
+    ./homeserver/services.nix
     ./homeserver/containers.nix
     inputs.sops-nix.homeManagerModules.sops
   ];
