@@ -110,7 +110,7 @@ history:
 
 # Open a Nix REPL loaded with the current flake
 repl:
-    nix repl --file flake.nix
+    nix repl .
 
 # Fully update the system, home-manager, and flatpaks
 update: prebuild _update-root _update-home update-flatpaks

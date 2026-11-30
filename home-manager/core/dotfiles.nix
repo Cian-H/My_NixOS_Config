@@ -6,7 +6,24 @@
   pkgs,
   unstablePkgs,
   ...
-}: {
+}: let
+  mkEditorSource = {
+    src,
+    keepFiles ? [],
+    excludeExtensions ? [],
+  }:
+    lib.cleanSourceWith {
+      inherit src;
+      filter = name: _type: let
+        baseName = baseNameOf name;
+      in
+        ! (
+          ((lib.hasPrefix "." baseName) && !(builtins.elem baseName keepFiles))
+          || (lib.hasPrefix "devenv" baseName)
+          || (builtins.any (ext: lib.hasSuffix ext baseName) excludeExtensions)
+        );
+    };
+in {
   home.file =
     {
       ".bashrc".source = ./dotfiles/dot_bashrc;
@@ -31,50 +48,25 @@
         recursive = true;
       };
       "nvim" = {
-        source = lib.cleanSourceWith {
+        source = mkEditorSource {
           src = ./dotfiles/dot_config/nvim;
-          filter = name: type: let
-            baseName = baseNameOf name;
-          in
-            ! (
-              (lib.hasPrefix "*/nvim/*" name)
-              || ((lib.hasPrefix "." baseName) && (baseName != ".hotpot.fnl"))
-              || (lib.hasPrefix "devenv" baseName)
-              || (lib.hasSuffix ".toml" baseName)
-              || (lib.hasSuffix ".yml" baseName)
-            );
+          keepFiles = [".hotpot.fnl"];
+          excludeExtensions = [".toml" ".yml"];
         };
         target = ".config/nvim";
         recursive = true;
       };
       "helix" = {
-        source = lib.cleanSourceWith {
+        source = mkEditorSource {
           src = ./dotfiles/dot_config/helix;
-          filter = name: type: let
-            baseName = baseNameOf name;
-          in
-            ! (
-              (lib.hasPrefix "*/helix/*" name)
-              || (lib.hasPrefix "." baseName)
-              || (lib.hasPrefix "devenv" baseName)
-            );
         };
         target = ".config/helix";
         recursive = true;
       };
       "emacs" = {
-        source = lib.cleanSourceWith {
+        source = mkEditorSource {
           src = ./dotfiles/dot_config/emacs;
-          filter = name: type: let
-            baseName = baseNameOf name;
-          in
-            ! (
-              (lib.hasPrefix "*/emacs/*" name)
-              || (lib.hasPrefix "." baseName)
-              || (lib.hasPrefix "devenv" baseName)
-              || (lib.hasSuffix ".toml" baseName)
-              || (lib.hasSuffix ".yml" baseName)
-            );
+          excludeExtensions = [".toml" ".yml"];
         };
         target = ".config/emacs";
         recursive = true;
