@@ -55,7 +55,6 @@
     unstablePkgs.binsider
     unstablePkgs.just
     unstablePkgs.neovim
-    unstablePkgs.nushell
     unstablePkgs.onefetch
     unstablePkgs.serie
     unstablePkgs.yazi

@@ -10,10 +10,8 @@
   environment.systemPackages = [
     pkgs.cargo
     pkgs.flatpak
-    pkgs.greetd
     pkgs.grim
     pkgs.grub2_efi
-    pkgs.nix-ld
     pkgs.nmap
     pkgs.nodejs-slim_latest
     pkgs.phinger-cursors
@@ -21,12 +19,9 @@
     pkgs.qmk
     pkgs.qmk-udev-rules
     pkgs.qmk_hid
-    pkgs.seahorse
     nixers.walker
     pkgs.wayland
     pkgs.wayland-utils
-    pkgs.thunar
-    pkgs.tumbler
     pkgs.xh
     unstablePkgs.ghostty
     unstablePkgs.hyprland

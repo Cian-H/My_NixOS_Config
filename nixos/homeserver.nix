@@ -9,7 +9,6 @@
   imports = [
     ./core.nix
     ./homeserver/hardware-configuration.nix
-    ./homeserver/packages.nix
     ./homeserver/programs.nix
     ./homeserver/services.nix
     ./homeserver/filesystems.nix
@@ -28,36 +27,6 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
-
-  # Set your time zone.
-  time.timeZone = "Europe/Dublin";
-
-  # Select internationalisation properties.
-  i18n.defaultLocale = "en_IE.UTF-8";
-
-  i18n.extraLocaleSettings = {
-    LC_ADDRESS = "en_IE.UTF-8";
-    LC_IDENTIFICATION = "en_IE.UTF-8";
-    LC_MEASUREMENT = "en_IE.UTF-8";
-    LC_MONETARY = "en_IE.UTF-8";
-    LC_NAME = "en_IE.UTF-8";
-    LC_NUMERIC = "en_IE.UTF-8";
-    LC_PAPER = "en_IE.UTF-8";
-    LC_TELEPHONE = "en_IE.UTF-8";
-    LC_TIME = "en_IE.UTF-8";
-  };
-
-  nix = {
-    registry = (lib.mapAttrs (_: flake: {inherit flake;})) ((lib.filterAttrs (_: lib.isType "flake")) inputs);
-    nixPath = ["nixpkgs=${inputs.nixpkgs}"];
-    settings = {
-      experimental-features = "nix-command flakes";
-      auto-optimise-store = true;
-    };
-    extraOptions = ''
-      trusted-users = root cianh
-    '';
-  };
 
   system.activationScripts.linkRootJustfile = {
     text = ''
@@ -95,8 +64,6 @@
 
   system = {
     stateVersion = "24.11"; # Did you read the comment?
-    autoUpgrade.enable = true;
-    autoUpgrade.dates = "weekly";
   };
 
   # Set user config settings
