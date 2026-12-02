@@ -77,6 +77,23 @@
       avatar = "/var/lib/AccountsService/icons/cianh";
     };
 
+    # nh vendors a nushell external-completer shim (share/nushell/vendor/autoload/nh.nu)
+    # built on the deprecated positional `spans` input. nushell 0.116 warns on
+    # every external completion because of it, and the shim forwards the legacy
+    # spans list, which breaks record-based completers such as carapace. carapace
+    # already completes nh, so drop the shim while nh still ships the legacy
+    # form; the guard keeps the file once upstream migrates it.
+    nhCompleterOverlay = final: prev: {
+      nh = prev.nh.overrideAttrs (old: {
+        # nh installs the vendor file during fixup, so remove it in postFixup
+        postFixup = (old.postFixup or "") + ''
+          if grep -qF '{|spans|' "$out/share/nushell/vendor/autoload/nh.nu" 2>/dev/null; then
+            rm -f "$out/share/nushell/vendor/autoload/nh.nu"
+          fi
+        '';
+      });
+    };
+
     mkPackageSets = {
       system ? "x86_64-linux",
       cudaSupport ? false,
@@ -90,9 +107,11 @@
     in {
       pkgs = import nixpkgs {
         inherit system config;
+        overlays = [nhCompleterOverlay];
       };
       unstablePkgs = import nixpkgs-unstable {
         inherit system config;
+        overlays = [nhCompleterOverlay];
       };
       nixers = nixers-repo.packages.${system};
       antigravityPkgs = antigravity-nix.packages.${system};
@@ -148,6 +167,7 @@
           };
           modules = [
             ./nixos/worklaptop.nix
+            {nixpkgs.overlays = [nhCompleterOverlay];}
           ];
         };
       homeserver = let
@@ -160,6 +180,7 @@
           };
           modules = [
             ./nixos/homeserver.nix
+            {nixpkgs.overlays = [nhCompleterOverlay];}
           ];
         };
     };
