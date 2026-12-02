@@ -24,74 +24,72 @@
         );
     };
 in {
-  home.file =
-    {
-      ".bashrc".source = ./dotfiles/dot_bashrc;
-      ".zshrc".source = ./dotfiles/dot_zshrc;
-      ".local/bin/bash" = {
-        source = ./dotfiles/dot_local/bin/bash;
-        executable = true;
-      };
-      "nushell" = {
-        source = ./dotfiles/dot_config/nushell;
-        target = ".config/nushell/my_config";
-        recursive = true;
-      };
-      "atuin" = {
-        source = ./dotfiles/dot_config/atuin;
-        target = ".config/atuin";
-        recursive = true;
-      };
-      "fish" = {
-        source = ./dotfiles/dot_config/fish;
-        target = ".config/fish";
-        recursive = true;
-      };
-      "nvim" = {
-        source = mkEditorSource {
-          src = ./dotfiles/dot_config/nvim;
-          keepFiles = [".hotpot.fnl"];
-          excludeExtensions = [".toml" ".yml"];
-        };
-        target = ".config/nvim";
-        recursive = true;
-      };
-      "helix" = {
-        source = mkEditorSource {
-          src = ./dotfiles/dot_config/helix;
-        };
-        target = ".config/helix";
-        recursive = true;
-      };
-      "emacs" = {
-        source = mkEditorSource {
-          src = ./dotfiles/dot_config/emacs;
-          excludeExtensions = [".toml" ".yml"];
-        };
-        target = ".config/emacs";
-        recursive = true;
-      };
-      "noctalia" = {
-        source = ./dotfiles/dot_config/noctalia;
-        target = ".config/noctalia";
-        recursive = true;
-      };
-      "pypoetry" = {
-        source = ./dotfiles/dot_config/pypoetry;
-        target = ".config/pypoetry";
-        recursive = true;
-      };
-      "Thunar" = {
-        source = ./dotfiles/dot_config/Thunar;
-        target = ".config/Thunar";
-      };
+  home.file = {
+    ".bashrc".source = ./dotfiles/dot_bashrc;
+    ".zshrc".source = ./dotfiles/dot_zshrc;
+    ".local/bin/bash" = {
+      source = ./dotfiles/dot_local/bin/bash;
+      executable = true;
     };
+    "nushell" = {
+      source = ./dotfiles/dot_config/nushell;
+      target = ".config/nushell/my_config";
+      recursive = true;
+    };
+    "atuin" = {
+      source = ./dotfiles/dot_config/atuin;
+      target = ".config/atuin";
+      recursive = true;
+    };
+    "fish" = {
+      source = ./dotfiles/dot_config/fish;
+      target = ".config/fish";
+      recursive = true;
+    };
+    "nvim" = {
+      source = mkEditorSource {
+        src = ./dotfiles/dot_config/nvim;
+        keepFiles = [".hotpot.fnl"];
+        excludeExtensions = [".toml" ".yml"];
+      };
+      target = ".config/nvim";
+      recursive = true;
+    };
+    "helix" = {
+      source = mkEditorSource {
+        src = ./dotfiles/dot_config/helix;
+      };
+      target = ".config/helix";
+      recursive = true;
+    };
+    "emacs" = {
+      source = mkEditorSource {
+        src = ./dotfiles/dot_config/emacs;
+        excludeExtensions = [".toml" ".yml"];
+      };
+      target = ".config/emacs";
+      recursive = true;
+    };
+    "noctalia" = {
+      source = ./dotfiles/dot_config/noctalia;
+      target = ".config/noctalia";
+      recursive = true;
+    };
+    "pypoetry" = {
+      source = ./dotfiles/dot_config/pypoetry;
+      target = ".config/pypoetry";
+      recursive = true;
+    };
+    "Thunar" = {
+      source = ./dotfiles/dot_config/Thunar;
+      target = ".config/Thunar";
+    };
+  };
 
   xdg.configFile = {
     "bat".source = ./dotfiles/dot_config/bat;
     "brush".source = ./dotfiles/dot_config/brush;
     "path.env".source = ./dotfiles/dot_config/path.env;
-    "fastfetch".source = ./dotfiles/dot_config/fastfetch;
     "home-manager".source = ./dotfiles/dot_config/home-manager;
     "hypr".source = ./dotfiles/dot_config/hypr;
     "just".source = ./dotfiles/dot_config/just;
