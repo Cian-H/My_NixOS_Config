@@ -13,7 +13,6 @@
     pkgs.delta
     pkgs.dust
     pkgs.duf
-    pkgs.fastfetch
     pkgs.fd
     pkgs.fzf
     pkgs.gcc
@@ -55,7 +54,6 @@
     unstablePkgs.binsider
     unstablePkgs.just
     unstablePkgs.neovim
-    unstablePkgs.onefetch
     unstablePkgs.serie
     unstablePkgs.yazi
   ];
