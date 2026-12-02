@@ -37,6 +37,17 @@
     git.enable = true;
     carapace = {
       enable = true;
+      # carapace is frozen at 1.5.5 on stable, which generates the nushell
+      # completer with the deprecated positional `spans` input
+      package = unstablePkgs.carapace;
+      enableNushellIntegration = true;
+    };
+    atuin = {
+      enable = true;
+      enableNushellIntegration = true;
+    };
+    starship = {
+      enable = true;
       enableNushellIntegration = true;
     };
     zoxide = {
