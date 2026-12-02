@@ -2,10 +2,16 @@ nix.conf
 .direnv
 
 # Harness specific configs
+.claude/
+.codex/
+.cursor/
 .gemini/
 .opencode/
-opencode.json
 .pi/
+CLAUDE.md
+GEMINI.md
+opencode.json
+.rules
 
 # Beads / Dolt files (added by bd init)
 .dolt/
