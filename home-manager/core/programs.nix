@@ -6,7 +6,13 @@
   pkgs,
   unstablePkgs,
   ...
-}: {
+}: let
+  naviNushellIntegration = pkgs.runCommand "navi-nushell-integration.nu" {
+    nativeBuildInputs = [ config.programs.navi.package ];
+  } ''
+    ${config.programs.navi.package}/bin/navi widget nushell > "$out"
+  '';
+in {
   imports = [
     ./programs/yazi.nix
   ];
@@ -29,12 +35,14 @@
       ];
       extraConfig = ''
         source ~/.config/nushell/my_config/config.nu
+        source ($nu.default-config-dir | path join "navi-integration.nu")
       '';
       extraEnv = ''
         source ~/.config/nushell/my_config/env.nu
       '';
     };
     git.enable = true;
+    navi.enable = true;
     carapace = {
       enable = true;
       # carapace is frozen at 1.5.5 on stable, which generates the nushell
@@ -60,4 +68,6 @@
       enableNushellIntegration = true;
     };
   };
+
+  xdg.configFile."nushell/navi-integration.nu".source = naviNushellIntegration;
 }
