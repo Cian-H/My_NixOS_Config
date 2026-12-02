@@ -53,6 +53,7 @@ in {
     atuin = {
       enable = true;
       enableNushellIntegration = true;
+      flags = [ "--disable-up-arrow" ];
     };
     starship = {
       enable = true;
