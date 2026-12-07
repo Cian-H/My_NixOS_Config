@@ -90,8 +90,6 @@ in {
     nixers.zen-browser
     # theming
     pkgs.adwaita-icon-theme
-    pkgs.gtk-engine-murrine
-    pkgs.gtk_engines
     pkgs.hicolor-icon-theme
     # Backend dev tools
     pkgs.lua54Packages.lua
