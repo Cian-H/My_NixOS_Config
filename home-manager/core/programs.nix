@@ -22,6 +22,7 @@ in {
       pkgStream = unstablePkgs;
     in {
       enable = true;
+      loadSessionVariables = true;
       package = pkgStream.nushell;
       plugins = with pkgStream.nushellPlugins; [
         # bson
